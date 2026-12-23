@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251f">
+<title>A Little Christmas Surprise ❤️</title>
+<style>
+  :root { --green:#173b30; --deep:#0b1c18; --gold:#f4d58d; --cream:#fff8eb; --red:#a83b42; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; color:var(--cream);
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(circle at top, #285543 0, var(--green) 38%, var(--deep) 100%);
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    scrollbar-width:none;
+  }
+  body::-webkit-scrollbar { display:none; }
+  .snow { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .flake { position:absolute; top:-20px; color:#fff; opacity:.8; animation:fall linear infinite; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  main { position:relative; z-index:1; width:min(900px, 92%); margin:auto; min-height:100vh; display:grid; place-items:center; padding:34px 0; }
+  .screen { display:none; width:100%; text-align:center; animation:appear .8s ease both; }
+  .screen.active { display:block; }
+  @keyframes appear { from { opacity:0; transform:translateY(22px) scale(.98); } to { opacity:1; transform:none; } }
+  .eyebrow { color:var(--gold); letter-spacing:.25em; text-transform:uppercase; font:12px Arial,sans-serif; }
+  h1 { font-size:clamp(2.2rem,7vw,4.6rem); line-height:1.05; margin:14px 0; font-weight:normal; }
+  p { line-height:1.7; font-size:clamp(1rem,2.6vw,1.2rem); }
+  .gold { color:var(--gold); }
+  .gift-wrap { margin:34px auto 24px; width:170px; height:150px; position:relative; cursor:pointer; }
+  .gift { position:absolute; bottom:0; left:10px; width:150px; height:105px; background:var(--red); border-radius:5px; box-shadow:0 15px 35px #0005; }
+  .gift:before { content:""; position:absolute; left:62px; top:0; width:27px; height:100%; background:var(--gold); }
+  .lid { position:absolute; left:0; top:32px; width:170px; height:28px; background:#c94d51; border-radius:5px; transform-origin:10% 90%; transition:transform .7s ease; }
+  .lid:before { content:""; position:absolute; left:72px; top:0; width:27px; height:100%; background:var(--gold); }
+  .bow { position:absolute; top:0; left:61px; width:48px; height:35px; }
+  .bow:before,.bow:after { content:""; position:absolute; width:27px; height:22px; border:8px solid var(--gold); border-radius:50% 50% 5px 50%; }
+  .bow:before { left:-3px; transform:rotate(25deg); }
+  .bow:after { right:-3px; transform:scaleX(-1) rotate(25deg); }
+  .gift-wrap.open .lid { transform:translate(-15px,-55px) rotate(-25deg); }
+  .gift-wrap.open { animation:giftpop .7s ease; }
+  @keyframes giftpop { 50% { transform:scale(1.12); } }
+  button {
+    border:1px solid var(--gold); color:var(--deep); background:var(--gold);
+    padding:14px 25px; border-radius:999px; cursor:pointer; font: bold 14px Arial,sans-serif;
+    letter-spacing:.04em; transition:transform .2s, background .2s;
+  }
+  button:hover { transform:translateY(-2px); background:#ffe8b2; }
+  .hint { color:#d6e2d9; font:12px Arial,sans-serif; opacity:.8; }
+  .photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:28px auto; max-width:680px; }
+  .photo { background:#fff8eb; padding:9px 9px 34px; border-radius:4px; transform:rotate(var(--tilt)); box-shadow:0 12px 30px #0004; }
+  .photo img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#d8d0c2; }
+  .photo span { display:block; color:#345044; font:13px Arial,sans-serif; margin-top:10px; }
+  .photo:nth-child(1) { --tilt:-2deg; } .photo:nth-child(2) { --tilt:2deg; }
+  .photo:nth-child(3) { --tilt:1.5deg; } .photo:nth-child(4) { --tilt:-1.5deg; }
+  .wish-card { max-width:680px; margin:26px auto; padding:clamp(24px,5vw,48px); background:#fff8eb; color:#294638; border-radius:8px; box-shadow:0 18px 45px #0004; position:relative; }
+  .wish-card:before { content:"✦"; color:#b58a42; font-size:28px; position:absolute; top:12px; left:18px; }
+  .wish-card p { font-size:1.12rem; }
+  .signature { color:#9b3c43; font-size:1.35rem; font-style:italic; margin-top:25px; }
+  .game-card { max-width:680px; margin:28px auto; padding:clamp(24px,5vw,42px); background:#fff8eb; color:#294638; border-radius:8px; box-shadow:0 18px 45px #0004; }
+  .game-card h2 { font-size:clamp(1.35rem,4vw,2rem); margin:0 0 22px; font-weight:normal; }
+  .game-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .game-options button { width:100%; font-size:16px; }
+  .game-options button.selected-wrong { background:#d9aaa7; border-color:#d9aaa7; }
+  .game-options button.selected-right { background:#f4d58d; border-color:#f4d58d; }
+  #game-result { min-height:55px; margin:20px 0 10px; color:#294638; font-size:1.1rem; line-height:1.5; }
+  #game-result.show-result { animation:showResult 1.1s ease both; }
+  .game-card.transition-next { animation:slowFade 1.2s ease forwards; }
+  @keyframes showResult { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @keyframes slowFade { to { opacity:0; transform:scale(.985); } }
+  .heart { display:inline-block; color:#e77c80; animation:heartbeat 1.2s infinite; }
+  @keyframes heartbeat { 50% { transform:scale(1.25); } }
+  .fadeout { animation:fadeout .65s forwards; }
+  @keyframes fadeout { to { opacity:0; transform:scale(1.05); } }
+  #fireworks { position:fixed; inset:0; z-index:20; width:100vw; height:100vh; min-height:100vh; overflow:hidden; background:radial-gradient(circle at top, #1b3b32 0, #0b1c18 72%); }
+  #fireworks-canvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  .love-reveal { position:absolute; inset:0; z-index:1; display:grid; place-items:center; opacity:0; transform:scale(.7); transition:opacity 1.8s ease, transform 1.8s cubic-bezier(.2,.8,.2,1); }
+  .love-reveal.show { opacity:1; transform:scale(1); }
+  .love-reveal h1 { margin:0; color:#fff8eb; text-shadow:0 0 18px #ff9bac,0 0 45px #d84d67,0 8px 25px #0008; }
+  #rewatch-gift { position:absolute; left:50%; bottom:8vh; z-index:2; transform:translateX(-50%); display:none; white-space:nowrap; }
+  @media (max-width:768px) {
+    main {
+      width:min(94%, 680px);
+      min-height:100svh;
+      padding:24px 0;
+    }
+    h1 { margin:12px 0; }
+    .gift-wrap { margin:28px auto 20px; }
+    .photos { gap:12px; margin:22px auto; }
+    .wish-card, .game-card { margin:22px auto; }
+    button {
+      min-height:44px;
+      padding:13px 22px;
+      touch-action:manipulation;
+    }
+  }
+  @media (max-width:520px) {
+    main {
+      width:calc(100% - 28px);
+      padding:18px 0;
+    }
+    .eyebrow {
+      font-size:10px;
+      letter-spacing:.18em;
+      line-height:1.4;
+    }
+    h1 {
+      font-size:clamp(2rem,11vw,3.2rem);
+      line-height:1.08;
+    }
+    p { line-height:1.55; }
+    .gift-wrap {
+      transform:scale(.88);
+      margin:20px auto 14px;
+    }
+    .gift-wrap.open { animation:giftpop-mobile .7s ease; }
+    @keyframes giftpop-mobile { 50% { transform:scale(.99); } }
+    .photos {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      margin:18px auto;
+    }
+    .photo {
+      padding:5px 5px 20px;
+      box-shadow:0 7px 18px #0004;
+    }
+    .photo img { aspect-ratio:1/1; }
+    .photo span {
+      margin-top:7px;
+      font-size:10px;
+      line-height:1.2;
+    }
+    .wish-card {
+      padding:28px 20px 24px;
+      margin:18px auto;
+    }
+    .wish-card p { font-size:1rem; }
+    .signature { font-size:1.15rem; }
+    .game-card { padding:22px 14px 18px; }
+    .game-card h2 { line-height:1.25; margin-bottom:16px; }
+    .game-options { gap:10px; }
+    .game-options button { padding-inline:10px; }
+    #game-result { min-height:48px; margin:16px 0 8px; }
+    #rewatch-gift {
+      bottom:max(5vh, env(safe-area-inset-bottom));
+      max-width:calc(100% - 28px);
+    }
+  }
+  @media (max-width:380px) {
+    main { width:calc(100% - 20px); }
+    .gift-wrap { transform:scale(.78); margin-block:10px 4px; }
+    .gift-wrap.open { animation:giftpop-small .7s ease; }
+    @keyframes giftpop-small { 50% { transform:scale(.88); } }
+    .game-options { grid-template-columns:1fr; }
+  }
+  @media (max-height:700px) and (orientation:landscape) {
+    main { padding:12px 0; }
+    .gift-wrap {
+      transform:scale(.72);
+      height:120px;
+      margin:8px auto 6px;
+    }
+    .photos { max-width:520px; margin:12px auto; }
+    .wish-card { padding:18px 24px; }
+  }
+  @supports(padding:max(0px)) {
+    body {
+      padding-left:env(safe-area-inset-left);
+      padding-right:env(safe-area-inset-right);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+  <section class="screen active" id="welcome">
+    <div class="eyebrow">A Christmas surprise for you</div>
+    <h1>For my favorite<br><span class="gold">person</span> in the world</h1>
+    <p>I wrapped a little something for you.<br>Ready to open it?</p>
+    <div class="gift-wrap" id="gift" role="button" tabindex="0" aria-label="Open your Christmas gift">
+      <div class="bow"></div><div class="lid"></div><div class="gift"></div>
+    </div>
+    <button onclick="openGift()">Open your gift</button>
+    <p class="hint">P.S. Turn your sound on and enjoy the little surprise.</p>
+  </section>
+
+  <section class="screen" id="memories">
+    <div class="eyebrow">A few of my favorite moments</div>
+    <h1>Us, in little <span class="gold">moments</span></h1>
+    <p>Four memories I wish I could relive a thousand times.</p>
+    <div class="photos">
+      <div class="photo"><img src="photos/photo1.jpg" alt="Our first memory"><span>The first I love you</span></div>
+      <div class="photo"><img src="photos/photo3.jpg" alt="A happy moment together"><span>Long-lasting hug</span></div>
+      <div class="photo"><img src="photos/photo2.jpg" alt="A special memory"><span>That one plot twist</span></div>
+      <div class="photo"><img src="photos/photo4.jpg" alt="Another special memory"><span>Silly prom dance</span></div>
+    </div>
+    <button onclick="showGame()">A little game before the surprise ✨</button>
+  </section>
+
+  <section class="screen" id="game">
+    <div class="eyebrow">One question before the message</div>
+    <h1>A little game before the <span class="gold">surprise</span></h1>
+    <div class="game-card">
+      <h2 id="game-question">Who loves the other most?</h2>
+      <div class="game-options">
+        <button id="option-me" onclick="answerGame('me')">Me</button>
+        <button id="option-ruzzel" onclick="answerGame('ruzzel')">Ruzzel</button>
+      </div>
+      <p id="game-result" aria-live="polite"></p>
+      <button id="continue-surprise" onclick="showWishes()" style="display:none;">Continue to my message ✨</button>
+    </div>
+  </section>
+
+  <section class="screen" id="wishes">
+    <div class="eyebrow">My Christmas wishes for you</div>
+    <h1>All I wish for <span class="gold">you</span></h1>
+    <div class="wish-card">
+      <p>My love, for this Christmas, I wish you days full of joy and laughter, a heart that is at peace, good health, and inspiration for every dream you chase.</p>
+      <p>Always remember that you always have someone by your side other than your family. I will still be here for you, I will support you even when the days are rough, and I will love you at your worst and at your best.</p>
+      <p>And, selfishly, I wish for more memories with you. More laughter, more conversations, and more simple moments with you.</p>
+      <p>My greatest gratitude this Christmas is that I still have you. Thank you for being part of my life. Whatever the next year may bring, I hope we keep choosing each other. I love you!</p>
+      <div class="signature">Sincerely, Your Love <span class="heart">♥</span></div>
+    </div>
+    <button onclick="showFireworks()">See the fireworks finale ✨</button>
+  </section>
+
+  <section class="screen" id="fireworks">
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="love-reveal" id="love-reveal">
+      <h1>I Love You! <span class="heart">♥</span></h1>
+    </div>
+    <button id="rewatch-gift" onclick="replay()">Rewatch the whole gift ↻</button>
+  </section>
+</main>
+<script>
+  // Gentle falling snow
+  const snow = document.getElementById('snow');
+  for (let i=0; i<38; i++) {
+    const f=document.createElement('span'); f.className='flake'; f.textContent='❄';
+    f.style.left=Math.random()*100+'%'; f.style.animationDuration=(7+Math.random()*9)+'s';
+    f.style.animationDelay=(-Math.random()*12)+'s'; f.style.fontSize=(9+Math.random()*13)+'px';
+    snow.appendChild(f);
+  }
+  function switchTo(id) {
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  let audioContext=null;
+  let ambientNodes=[];
+  let ambientGain=null;
+  let musicTimers=[];
+
+  function getAudioContext() {
+    if(!audioContext) audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==='suspended') audioContext.resume();
+    return audioContext;
+  }
+
+  function createNoiseBuffer(duration=2) {
+    const ctx=getAudioContext();
+    const buffer=ctx.createBuffer(1,ctx.sampleRate*duration,ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length);
+    return buffer;
+  }
+
+  function startAmbient() {
+    const ctx=getAudioContext();
+    if(ambientNodes.length) return;
+    ambientGain=ctx.createGain();
+    ambientGain.gain.setValueAtTime(0.0001,ctx.currentTime);
+    ambientGain.gain.exponentialRampToValueAtTime(0.029,ctx.currentTime+2);
+    ambientGain.connect(ctx.destination);
+
+    [196,246.94,293.66,392].forEach((frequency,index)=>{
+      const oscillator=ctx.createOscillator();
+      const gain=ctx.createGain();
+      oscillator.type=index===0?'triangle':'sine';
+      oscillator.frequency.value=frequency;
+      gain.gain.value=index===0?0.26:index===3?0.11:0.14;
+      oscillator.connect(gain);
+      gain.connect(ambientGain);
+      oscillator.start();
+      ambientNodes.push(oscillator);
+    });
+    playChristmasAmbient();
+  }
+
+  function playSoftBell(frequency, delay=0) {
+    const ctx=getAudioContext();
+    const start=ctx.currentTime+delay;
+    const oscillator=ctx.createOscillator();
+    const overtone=ctx.createOscillator();
+    const gain=ctx.createGain();
+    const overtoneGain=ctx.createGain();
+
+    oscillator.type='sine';
+    overtone.type='sine';
+    oscillator.frequency.value=frequency;
+    overtone.frequency.value=frequency*2.01;
+    gain.gain.setValueAtTime(0.0001,start);
+    gain.gain.exponentialRampToValueAtTime(0.032,start+.12);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+3.8);
+    overtoneGain.gain.value=.18;
+
+    oscillator.connect(gain);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(start);
+    overtone.start(start);
+    oscillator.stop(start+4);
+    overtone.stop(start+4);
+  }
+
+  function playChristmasAmbient() {
+    const melody=[261.63,329.63,392,440,392,329.63,293.66,329.63,
+                  261.63,329.63,392,523.25,493.88,440,392,329.63,
+                  293.66,349.23,392,440,392,349.23,329.63,293.66];
+    let melodyIndex=0;
+    playSoftBell(melody[0]);
+    const timer=setInterval(()=>{
+      if(document.hidden) return;
+      const frequency=melody[melodyIndex%melody.length];
+      playSoftBell(frequency);
+      if(melodyIndex%4===2) playSoftBell(frequency*2,0.12);
+      melodyIndex++;
+    },1550);
+    musicTimers.push(timer);
+  }
+
+  function stopAmbient() {
+    musicTimers.forEach(timer=>clearInterval(timer));
+    musicTimers=[];
+    if(ambientGain) {
+      const ctx=getAudioContext();
+      ambientGain.gain.cancelScheduledValues(ctx.currentTime);
+      ambientGain.gain.setValueAtTime(Math.max(ambientGain.gain.value,.0001),ctx.currentTime);
+      ambientGain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.8);
+    }
+    ambientNodes.forEach(oscillator=>{
+      try { oscillator.stop(ctx.currentTime+.9); } catch (_) {}
+    });
+    ambientNodes=[];
+  }
+
+  function playFireworkSound() {
+    const ctx=getAudioContext();
+    const now=ctx.currentTime;
+
+    const boom=ctx.createBufferSource();
+    boom.buffer=createNoiseBuffer(1.2);
+    const lowPass=ctx.createBiquadFilter();
+    lowPass.type='lowpass';
+    lowPass.frequency.setValueAtTime(900,now);
+    lowPass.frequency.exponentialRampToValueAtTime(110,now+1);
+    const gain=ctx.createGain();
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.exponentialRampToValueAtTime(0.22,now+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+1.1);
+    boom.connect(lowPass); lowPass.connect(gain); gain.connect(ctx.destination);
+    boom.start(now); boom.stop(now+1.2);
+
+    const crackles=ctx.createBufferSource();
+    crackles.buffer=createNoiseBuffer(.8);
+    const highPass=ctx.createBiquadFilter();
+    highPass.type='highpass';
+    highPass.frequency.value=1800;
+    const crackleGain=ctx.createGain();
+    crackleGain.gain.setValueAtTime(0.0001,now);
+    crackleGain.gain.exponentialRampToValueAtTime(0.08,now+.08);
+    crackleGain.gain.exponentialRampToValueAtTime(0.0001,now+.75);
+    crackles.connect(highPass); highPass.connect(crackleGain); crackleGain.connect(ctx.destination);
+    crackles.start(now+.08); crackles.stop(now+.85);
+  }
+
+  function playFinaleMusic() {
+    const ctx=getAudioContext();
+    const chord=[261.63,329.63,392,523.25,659.25];
+    chord.forEach((frequency,index)=>{
+      const start=ctx.currentTime+index*.055;
+      const oscillator=ctx.createOscillator();
+      const gain=ctx.createGain();
+      const filter=ctx.createBiquadFilter();
+      oscillator.type=index<3?'triangle':'sine';
+      oscillator.frequency.value=frequency;
+      filter.type='lowpass';
+      filter.frequency.value=2400;
+      gain.gain.setValueAtTime(0.0001,start);
+      gain.gain.exponentialRampToValueAtTime(index<3?0.09:0.06,start+.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001,start+5);
+      oscillator.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      oscillator.start(start); oscillator.stop(start+5.2);
+    });
+  }
+
+  function openGift() {
+    startAmbient();
+    const gift=document.getElementById('gift'); gift.classList.add('open');
+    document.getElementById('welcome').classList.add('fadeout');
+    setTimeout(()=>switchTo('memories'),700);
+  }
+  function showGame() {
+    const section=document.getElementById('memories'); section.classList.add('fadeout');
+    gameStage=1;
+    const gameCard=document.querySelector('.game-card');
+    gameCard.classList.remove('transition-next');
+    gameCard.style.transition='';
+    gameCard.style.opacity='';
+    gameCard.style.transform='';
+    document.getElementById('game-question').textContent='Who loves the other most?';
+    document.getElementById('option-me').textContent='Me';
+    document.getElementById('option-ruzzel').textContent='Ruzzel';
+    document.getElementById('option-me').disabled=false;
+    document.getElementById('option-ruzzel').disabled=false;
+    document.getElementById('option-me').disabled=false;
+    document.getElementById('option-ruzzel').disabled=false;
+    document.getElementById('game-result').textContent='';
+    document.getElementById('continue-surprise').style.display='none';
+    setTimeout(()=>switchTo('game'),650);
+  }
+  let gameStage=1;
+  let gameTransitioning=false;
+  function answerGame(answer) {
+    if(gameTransitioning) return;
+    const result=document.getElementById('game-result');
+    const me=document.getElementById('option-me');
+    const ruzzel=document.getElementById('option-ruzzel');
+    me.classList.remove('selected-wrong','selected-right');
+    ruzzel.classList.remove('selected-wrong','selected-right');
+    result.classList.remove('show-result');
+    void result.offsetWidth;
+    if(gameStage===1) {
+      if(answer==='me') {
+        me.classList.add('selected-wrong');
+        result.textContent='Wrong';
+        result.classList.add('show-result');
+        document.getElementById('continue-surprise').style.display='none';
+      } else {
+        ruzzel.classList.add('selected-right');
+        result.textContent="Obviously, it's me! I love you";
+        result.classList.add('show-result');
+        advanceGame(2,'Who will likely be more clingy?','Me','Ruzzel');
+      }
+    } else if(gameStage===2) {
+      if(answer==='me') {
+        me.classList.add('selected-wrong');
+        result.textContent='Are you admitting you can be clingy with me? HAHAHAH I love youu';
+        document.getElementById('continue-surprise').style.display='none';
+        result.classList.add('show-result');
+      } else {
+        ruzzel.classList.add('selected-right');
+        result.textContent='Maybe, Likely, Yes';
+        result.classList.add('show-result');
+        advanceGame(3,'Who falls asleep first?','Ruzzel','Me');
+      }
+    } else if(gameStage===3) {
+      if(answer==='me') {
+        me.classList.add('selected-wrong');
+        result.textContent='Well, sometimes, but I usually wait for you to sleep first :)';
+        result.classList.add('show-result');
+        document.getElementById('continue-surprise').style.display='none';
+      } else {
+        ruzzel.classList.add('selected-right');
+        result.textContent='You know it! My sleeping beauty ♥';
+        result.classList.add('show-result');
+        document.getElementById('continue-surprise').style.display='none';
+        advanceGame(4,'Who is the luckiest person among us?','Me','Ruzzel');
+        result.classList.add('show-result');
+      }
+    } else {
+      if(answer==='me') me.classList.add('selected-right');
+      else ruzzel.classList.add('selected-right');
+      result.textContent='We are both lucky because, out of billions of people on Earth, destiny allowed us to meet, choose, and love each other.';
+      result.classList.add('show-result');
+      document.getElementById('continue-surprise').style.display='inline-block';
+    }
+  }
+  function advanceGame(nextStage,question,leftText,rightText) {
+    const result=document.getElementById('game-result');
+    const me=document.getElementById('option-me');
+    const ruzzel=document.getElementById('option-ruzzel');
+    me.disabled=true;
+    ruzzel.disabled=true;
+    gameTransitioning=true;
+    setTimeout(()=>{
+      document.querySelector('.game-card').classList.add('transition-next');
+    },2200);
+    setTimeout(()=>{
+      gameStage=nextStage;
+      gameTransitioning=false;
+      me.disabled=false;
+      ruzzel.disabled=false;
+      me.classList.remove('selected-wrong','selected-right');
+      ruzzel.classList.remove('selected-wrong','selected-right');
+      me.textContent=leftText;
+      ruzzel.textContent=rightText;
+      document.getElementById('game-question').textContent=question;
+      result.textContent='';
+      result.classList.remove('show-result');
+      const gameCard=document.querySelector('.game-card');
+      gameCard.classList.remove('transition-next');
+      gameCard.style.opacity='0';
+      gameCard.style.transform='translateY(8px)';
+      requestAnimationFrame(()=>{
+        gameCard.style.transition='opacity 1.1s ease, transform 1.1s ease';
+        gameCard.style.opacity='1';
+        gameCard.style.transform='none';
+      });
+    },3400);
+  }
+  function showWishes() {
+    const section=document.getElementById('game'); section.classList.add('fadeout');
+    setTimeout(()=>switchTo('wishes'),650);
+  }
+  let fireworksRunning=false;
+  let fireworksFrame=null;
+  let fireworksLaunches=[];
+  let fireworksTimer=null;
+  let loveRevealTimer=null;
+  let rewatchTimer=null;
+  let fireworksResizeListener=null;
+
+  function showFireworks() {
+    const section=document.getElementById('wishes');
+    section.classList.add('fadeout');
+    stopAmbient();
+    document.getElementById('love-reveal').classList.remove('show');
+    document.getElementById('rewatch-gift').style.display='none';
+    setTimeout(()=>{
+      switchTo('fireworks');
+      startFireworks();
+    },650);
+  }
+
+  function startFireworks() {
+    stopFireworks();
+    const canvas=document.getElementById('fireworks-canvas');
+    const ctx=canvas.getContext('2d');
+    let width=window.innerWidth;
+    let height=window.innerHeight;
+    let dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=width*dpr;
+    canvas.height=height*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const particles=[];
+    const colors=['#f4d58d','#ff8aa1','#fff8eb','#78d6a3','#a8c7ff'];
+
+    function burst(x,y) {
+      playFireworkSound();
+      const color=colors[Math.floor(Math.random()*colors.length)];
+      for(let i=0;i<70;i++) {
+        const angle=(Math.PI*2*i)/70+Math.random()*0.12;
+        const speed=2+Math.random()*5;
+        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,alpha:1,decay:.012+Math.random()*0.012,color,size:1+Math.random()*2});
+      }
+    }
+
+    function launch() {
+      if(!fireworksRunning) return;
+      burst(width*(.18+Math.random()*.64),height*(.18+Math.random()*.45));
+      if(Math.random()>.48) setTimeout(()=>launch(),450+Math.random()*700);
+    }
+
+    function resize() {
+      width=window.innerWidth;
+      height=window.innerHeight;
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=width*dpr;
+      canvas.height=height*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    fireworksResizeListener=resize;
+    window.addEventListener('resize',fireworksResizeListener);
+
+    fireworksRunning=true;
+    launch();
+    fireworksTimer=setInterval(launch,900);
+    loveRevealTimer=setTimeout(()=>{
+      document.getElementById('love-reveal').classList.add('show');
+      playFinaleMusic();
+      playFireworkSound();
+    },1200);
+    rewatchTimer=setTimeout(()=>{
+      fireworksRunning=false;
+      if(fireworksFrame) cancelAnimationFrame(fireworksFrame);
+      if(fireworksTimer) clearInterval(fireworksTimer);
+      document.getElementById('rewatch-gift').style.display='inline-block';
+    },10000);
+
+    function animate() {
+      if(!fireworksRunning) return;
+      ctx.fillStyle='rgba(11,28,24,.18)';
+      ctx.fillRect(0,0,width,height);
+      for(let i=particles.length-1;i>=0;i--) {
+        const p=particles[i];
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.vy+=0.035;
+        p.vx*=0.992;
+        p.alpha-=p.decay;
+        if(p.alpha<=0) {
+          particles.splice(i,1);
+        } else {
+          ctx.globalAlpha=p.alpha;
+          ctx.fillStyle=p.color;
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha=1;
+      fireworksFrame=requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  function stopFireworks() {
+    fireworksRunning=false;
+    if(fireworksFrame) cancelAnimationFrame(fireworksFrame);
+    if(fireworksTimer) clearInterval(fireworksTimer);
+    if(loveRevealTimer) clearTimeout(loveRevealTimer);
+    if(rewatchTimer) clearTimeout(rewatchTimer);
+    if(fireworksResizeListener) {
+      window.removeEventListener('resize',fireworksResizeListener);
+      fireworksResizeListener=null;
+    }
+  }
+
+  function replay() {
+    stopFireworks();
+    stopAmbient();
+    document.getElementById('love-reveal').classList.remove('show');
+    document.getElementById('rewatch-gift').style.display='none';
+    document.getElementById('gift').classList.remove('open');
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('fadeout'));
+    gameStage=1;
+    gameTransitioning=false;
+    const gameCard=document.querySelector('.game-card');
+    gameCard.classList.remove('transition-next');
+    gameCard.style.transition='';
+    gameCard.style.opacity='';
+    gameCard.style.transform='';
+    document.getElementById('game-question').textContent='Who loves the other most?';
+    document.getElementById('option-me').textContent='Me';
+    document.getElementById('option-ruzzel').textContent='Ruzzel';
+    document.getElementById('option-me').disabled=false;
+    document.getElementById('option-ruzzel').disabled=false;
+    document.getElementById('game-result').textContent='';
+    document.getElementById('option-me').classList.remove('selected-wrong','selected-right');
+    document.getElementById('option-ruzzel').classList.remove('selected-wrong','selected-right');
+    document.getElementById('continue-surprise').style.display='none';
+    switchTo('welcome');
+  }
+  document.getElementById('gift').addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();openGift();}
+  });
+  const beginAmbient = () => {
+    startAmbient();
+    document.removeEventListener('pointerdown',beginAmbient);
+    document.removeEventListener('keydown',beginAmbient);
+  };
+  document.addEventListener('pointerdown',beginAmbient,{once:true});
+  document.addEventListener('keydown',beginAmbient,{once:true});
+</script>
+</body>
+</html>
